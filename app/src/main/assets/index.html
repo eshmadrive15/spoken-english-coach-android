@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Spoken English Coach</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <line x1="12" x2="12" y1="19" y2="22" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Spoken English Coach</div>
+        <div id="topbar-mode" class="brand-sub">Demo Mode · Tap Settings for live AI</div>
+      </div>
+    </div>
+    <button id="open-settings-btn" class="settings-pill" type="button">
+      <span id="mode-dot" class="mode-dot"></span>
+      Settings
+    </button>
+  </header>
+
+  <main class="content">
+    <!-- STUDIO VIEW -->
+    <section id="view-studio" class="view active" aria-label="Practice Studio">
+      <div id="demo-banner" class="banner">
+        <div><strong>Demo Mode active.</strong> Try the full silent coaching flow now, or add a Gemini API key in Settings for real Gemini Live voice conversations.</div>
+        <button id="banner-settings-btn" type="button">Add Key</button>
+      </div>
+
+      <div class="card stack-sm">
+        <div>
+          <label class="field-label" for="scenario-select">Scenario</label>
+          <select id="scenario-select" class="select"></select>
+        </div>
+        <div>
+          <label class="field-label" for="custom-topic">Or custom topic</label>
+          <input id="custom-topic" class="input" type="text" placeholder="e.g. Explaining a release delay to my manager" />
+        </div>
+        <p id="scenario-brief" class="card-sub"></p>
+      </div>
+
+      <div id="voice-stage" class="stage">
+        <div class="stage-row">
+          <span class="badge badge-accent">Zero mid-call corrections</span>
+          <span id="session-clock" class="mono" style="font-size:13px;font-weight:600;color:var(--ink-2)">00:00</span>
+        </div>
+
+        <div class="orb-wrap">
+          <div id="orb-ring" class="orb-ring"></div>
+          <div id="orb-core" class="orb-core" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+              <line x1="12" x2="12" y1="19" y2="22" />
+            </svg>
+          </div>
+        </div>
+
+        <p id="stage-title" class="stage-title">Ready when you are</p>
+        <p id="stage-hint" class="stage-hint">Start a live voice conversation (with API key) or run a realistic demo session with zero mid-call corrections.</p>
+
+        <div class="controls-row">
+          <button id="start-btn" class="btn btn-primary btn-pill" type="button">Start Conversation</button>
+          <button id="mute-btn" class="btn btn-secondary btn-pill" type="button" hidden>Mute</button>
+          <button id="end-btn" class="btn btn-danger btn-pill" type="button" hidden>End &amp; Review</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between">
+          <span class="field-label" style="margin:0">Live Transcript</span>
+          <button id="toggle-transcript-btn" class="btn btn-ghost" type="button">Hide</button>
+        </div>
+        <div id="transcript-list" class="transcript-list">
+          <div class="card-sub" style="padding:4px 0">Lines appear here while speaking. No corrections are shown during conversation.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">Progress</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div id="stat-sessions" class="stat-num">0</div>
+            <div class="stat-lbl">Sessions</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-repeated" class="stat-num" style="color:var(--warn)">0</div>
+            <div class="stat-lbl">Repeated</div>
+          </div>
+          <div class="stat-box">
+            <div id="stat-mastered" class="stat-num" style="color:var(--success)">0</div>
+            <div class="stat-lbl">Mastered</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="recommended-card" class="card stack-sm" hidden style="background:var(--accent-soft);border-color:#b6dfd8">
+        <span class="badge badge-accent" style="align-self:flex-start">Recommended Next Practice</span>
+        <h2 id="rec-title" class="card-title"></h2>
+        <p id="rec-desc" class="card-sub"></p>
+        <button id="rec-start-btn" class="btn btn-primary btn-sm" type="button" style="align-self:flex-start">Practice This Now</button>
+      </div>
+
+      <div class="card stack-sm">
+        <h2 class="card-title">Review a WAV Audio File</h2>
+        <label class="upload-box" for="wav-input">
+          <strong style="font-size:13.5px;color:var(--accent)">Tap to choose a .wav recording</strong>
+          <span class="card-sub">Analyzes spoken mistakes with timestamps and saves replayable snippets on-device.</span>
+          <input id="wav-input" type="file" accept=".wav,audio/wav" class="sr-only" />
+        </label>
+        <div id="upload-msg" class="card-sub"></div>
+      </div>
+    </section>
+
+    <!-- MISTAKE LOG VIEW -->
+    <section id="view-mistakes" class="view" aria-label="Mistake Log">
+      <div class="grid-2">
+        <select id="filter-category" class="select" aria-label="Category filter">
+          <option value="">All categories</option>
+          <option value="grammar">Grammar</option>
+          <option value="tense">Tense</option>
+          <option value="preposition">Preposition</option>
+          <option value="word_choice">Word choice</option>
+          <option value="collocation">Collocation</option>
+          <option value="workplace_phrasing">Workplace phrasing</option>
+          <option value="pronunciation">Pronunciation</option>
+          <option value="word_stress">Word stress</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2);padding-left:4px">
+          <input id="filter-dismissed" type="checkbox" />
+          Show dismissed
+        </label>
+      </div>
+      <div id="mistakes-list" class="stack-sm"></div>
+    </section>
+
+    <!-- PATTERNS VIEW -->
+    <section id="view-patterns" class="view" aria-label="Patterns and Mastery">
+      <button id="generate-drill-btn" class="btn btn-primary btn-block" type="button">Generate Personalized Practice</button>
+      <div id="pattern-tabs" class="pill-tabs">
+        <button class="pill-tab active" data-pstatus="" type="button">All</button>
+        <button class="pill-tab" data-pstatus="repeated" type="button">Repeated</button>
+        <button class="pill-tab" data-pstatus="active" type="button">Active</button>
+        <button class="pill-tab" data-pstatus="mastered" type="button">Mastered</button>
+        <button class="pill-tab" data-pstatus="ignored" type="button">Ignored</button>
+      </div>
+      <div id="patterns-list" class="stack-sm"></div>
+    </section>
+
+    <!-- SCENARIOS VIEW -->
+    <section id="view-scenarios" class="view" aria-label="Scenarios">
+      <button id="open-scenario-btn" class="btn btn-primary btn-block" type="button">Create Custom Scenario</button>
+      <div id="scenario-tabs" class="pill-tabs">
+        <button class="pill-tab active" data-scat="" type="button">All</button>
+        <button class="pill-tab" data-scat="workplace" type="button">Workplace</button>
+        <button class="pill-tab" data-scat="everyday" type="button">Everyday</button>
+        <button class="pill-tab" data-scat="personalized" type="button">Personalized</button>
+        <button class="pill-tab" data-scat="custom" type="button">Custom</button>
+      </div>
+      <div id="scenarios-list" class="stack-sm"></div>
+    </section>
+  </main>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="bnav-btn active" data-view="studio" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6l5-3Z"/></svg>
+      Studio
+    </button>
+    <button class="bnav-btn" data-view="mistakes" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8v4l2.5 2.5"/><circle cx="12" cy="12" r="9"/></svg>
+      Mistakes
+      <span id="nav-mistake-badge" class="bnav-badge" hidden>0</span>
+    </button>
+    <button class="bnav-btn" data-view="patterns" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+      Patterns
+      <span id="nav-repeated-badge" class="bnav-badge" hidden>0</span>
+    </button>
+    <button class="bnav-btn" data-view="scenarios" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6"/></svg>
+      Scenarios
+    </button>
+  </nav>
+
+  <div id="backdrop" class="backdrop"></div>
+
+  <!-- Settings & Profile Sheet -->
+  <section id="settings-sheet" class="sheet" aria-label="Settings and Profile">
+    <div class="sheet-hdr">
+      <h2 class="sheet-title">Settings, API Key &amp; Rubric</h2>
+      <button id="close-settings-btn" class="btn btn-ghost" type="button">Close</button>
+    </div>
+    <div class="sheet-body">
+      <div>
+        <label class="field-label" for="s-apikey">Gemini API Key (optional — stored only on this phone)</label>
+        <input id="s-apikey" class="input" type="password" placeholder="Leave blank for Demo Mode" autocomplete="off" />
+        <p class="card-sub" style="margin-top:4px">Create a free-tier key or claim Google AI Pro monthly credits at <strong>aistudio.google.com/app/api-keys</strong>. Sent directly to Google Gemini only.</p>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="s-name">Name</label>
+          <input id="s-name" class="input" type="text" />
+        </div>
+        <div>
+          <label class="field-label" for="s-role">Role</label>
+          <input id="s-role" class="input" type="text" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="s-voice">Voice</label>
+          <select id="s-voice" class="select">
+            <option>Kore</option><option>Zephyr</option><option>Puck</option><option>Charon</option><option>Aoede</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="s-locale">Locale</label>
+          <select id="s-locale" class="select">
+            <option value="en-IN">en-IN (India)</option>
+            <option value="en-US">en-US (US)</option>
+            <option value="en-GB">en-GB (UK)</option>
+            <option value="en-AU">en-AU (Australia)</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="s-pace">Speaking Pace</label>
+        <select id="s-pace" class="select">
+          <option value="slow">Slow &amp; extra clear</option>
+          <option value="natural">Natural everyday pace</option>
+          <option value="fast">Brisk workplace pace</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Custom Ignore Rules</label>
+        <div id="s-ignore-chips" class="chip-list" style="margin-bottom:8px"></div>
+        <div style="display:flex;gap:8px">
+          <input id="s-new-ignore" class="input" type="text" placeholder="e.g. Ignore 'prepone'" />
+          <button id="s-add-ignore-btn" class="btn btn-secondary btn-sm" type="button">Add</button>
+        </div>
+      </div>
+    </div>
+    <div class="sheet-ftr">
+      <button id="reset-demo-btn" class="btn btn-ghost" type="button">Reset Data</button>
+      <button id="save-settings-btn" class="btn btn-primary" type="button">Save Settings</button>
+    </div>
+  </section>
+
+  <!-- New Custom Scenario Sheet -->
+  <section id="scenario-sheet" class="sheet" aria-label="New Custom Scenario">
+    <div class="sheet-hdr">
+      <h2 class="sheet-title">New Custom Scenario</h2>
+      <button id="close-scenario-btn" class="btn btn-ghost" type="button">Close</button>
+    </div>
+    <div class="sheet-body">
+      <div>
+        <label class="field-label" for="cs-title">Title</label>
+        <input id="cs-title" class="input" type="text" placeholder="e.g. Sprint Retro Discussion" />
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="cs-cat">Category</label>
+          <select id="cs-cat" class="select">
+            <option value="workplace">Workplace</option>
+            <option value="everyday">Everyday</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="cs-diff">Difficulty</label>
+          <select id="cs-diff" class="select">
+            <option value="beginner">Beginner</option>
+            <option value="intermediate" selected>Intermediate</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label class="field-label" for="cs-user">Your Role</label>
+          <input id="cs-user" class="input" type="text" value="Team Member" />
+        </div>
+        <div>
+          <label class="field-label" for="cs-ai">AI Role</label>
+          <input id="cs-ai" class="input" type="text" value="Manager" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label" for="cs-desc">Description</label>
+        <textarea id="cs-desc" class="textarea" placeholder="What should you talk about?"></textarea>
+      </div>
+    </div>
+    <div class="sheet-ftr">
+      <button id="save-scenario-btn" class="btn btn-primary" type="button">Create Scenario</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" hidden role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
